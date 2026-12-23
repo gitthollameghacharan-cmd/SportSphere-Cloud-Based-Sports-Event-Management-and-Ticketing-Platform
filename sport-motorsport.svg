@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="Motorsport night race circuit">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#042f2e"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#070b14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="75%" cy="25%" r="55%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg)"/>
+  <rect width="800" height="420" fill="url(#glow)"/>
+  <g stroke="#2dd4bf" stroke-opacity="0.4" fill="none" stroke-width="2.5">
+    <path d="M80 340 L260 220 L480 260 L660 150" stroke-linecap="round"/>
+    <path d="M120 380 L300 260 L520 300 L740 175" stroke-opacity="0.22"/>
+    <circle cx="260" cy="220" r="8" fill="#2dd4bf"/>
+    <circle cx="480" cy="260" r="8" fill="#2dd4bf"/>
+    <circle cx="660" cy="150" r="10" fill="#a3e635"/>
+  </g>
+  <text x="52" y="88" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" letter-spacing="4" fill="#2dd4bf">MOTORSPORT • E-PRIX CIRCUIT</text>
+</svg>

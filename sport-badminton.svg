@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="Badminton indoor arena">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2e1065"/>
+      <stop offset="50%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#070b14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="65%" cy="28%" r="52%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg)"/>
+  <rect width="800" height="420" fill="url(#glow)"/>
+  <g stroke="#c084fc" stroke-opacity="0.3" fill="none" stroke-width="2">
+    <rect x="180" y="250" width="440" height="140" rx="4"/>
+    <line x1="400" y1="250" x2="400" y2="390"/>
+    <line x1="180" y1="320" x2="620" y2="320"/>
+    <polygon points="560,150 615,120 600,185 570,175" fill="#e9d5ff" fill-opacity="0.28"/>
+    <circle cx="556" cy="176" r="10" fill="#e9d5ff" fill-opacity="0.85"/>
+  </g>
+  <text x="52" y="88" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" letter-spacing="4" fill="#c084fc">BADMINTON • MASTERS OPEN</text>
+</svg>

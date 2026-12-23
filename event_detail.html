@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }} — SportSphere{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="mt-2">
+    <a class="muted small" href="/events">← Back to All Events</a>
+  </div>
+
+  <div class="detail-layout">
+    <div>
+      <div class="detail-hero">
+        <img src="{{ event.image_url }}" alt="{{ event.sport }} banner" />
+        <div class="event-badges">
+          <span class="badge badge-sport">{{ event.sport }} • {{ event.category }}</span>
+          <span class="badge badge-{{ event.status|lower }}" id="detail-status-badge">{{ event.status.replace('_', ' ') }}</span>
+        </div>
+      </div>
+
+      <h1 style="font-family:var(--font-display); font-size:clamp(1.7rem,3vw,2.35rem); margin:0 0 12px; line-height:1.15;">
+        {{ event.title }}
+      </h1>
+
+      <div class="flex-gap muted mb-2" style="font-size:0.94rem;">
+        <span>📍 {{ event.venue_name }}, {{ event.city }}</span>
+        <span>📅 {{ event.event_date }}</span>
+        <span>⏰ {{ event.event_time }}</span>
+      </div>
+
+      <div class="panel mt-2">
+        <h3 style="margin-top:0;">About This Event</h3>
+        <p class="muted" style="margin-bottom:14px;">{{ event.description }}</p>
+        <div class="flex-gap small">
+          <span class="badge badge-sport">Fixture: {{ event.teams_summary }}</span>
+          <span class="badge badge-upcoming" id="detail-seats-pill">{{ event.available_seats }} / {{ event.total_capacity }} Seats Open</span>
+        </div>
+        <div class="progress-wrap mt-2">
+          <div class="progress-label">
+            <span>Live Stadium Occupancy</span>
+            <span id="detail-occupancy-label">{{ event.occupancy_pct }}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill {% if event.occupancy_pct >= 80 %}high{% endif %}" id="detail-occupancy-bar" style="width: {{ event.occupancy_pct }}%"></div>
+          </div>
+        </div>
+      </div>
+
+      {% if venue %}
+      <div class="panel mt-2">
+        <h3 style="margin-top:0;">Venue Details — {{ venue.name }}</h3>
+        <p class="muted small">{{ venue.description }}</p>
+        <div class="form-row small mt-1">
+          <div><strong>Address:</strong> <span class="muted">{{ venue.address }}</span></div>
+          <div><strong>Gates:</strong> <span class="muted">{{ venue.gates }}</span></div>
+          <div><strong>Surface:</strong> <span class="muted">{{ venue.surface_type }}</span></div>
+          <div><strong>Capacity:</strong> <span class="muted">{{ "{:,}".format(venue.capacity) }}</span></div>
+        </div>
+        <div class="flex-gap mt-2">
+          {% for f in venue.facilities %}
+            <span class="badge">{{ f }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="panel mt-2">
+        <div class="flex-between">
+          <h3 style="margin:0;">Registered Teams &amp; Squads ({{ event_teams|length }})</h3>
+          {% if event.registration_open and event.status not in ['CANCELLED', 'COMPLETED'] %}
+            <a class="btn btn-secondary btn-sm" href="/teams?event_id={{ event.event_id }}">Register Your Team</a>
+          {% endif %}
+        </div>
+        {% if event_teams %}
+          <div class="table-wrap mt-2">
+            <table class="data-table">
+              <thead>
+                <tr><th>Team / Squad</th><th>Division</th><th>Roster</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                {% for t in event_teams %}
+                  <tr>
+                    <td><strong>{{ t.team_name }}</strong><div class="small muted">Capt: {{ t.captain_name }}</div></td>
+                    <td>{{ t.division }}</td>
+                    <td>{{ t.roster_size }}</td>
+                    <td><span class="badge badge-{{ t.status|lower }}">{{ t.status }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="muted small mt-2 mb-0">No squads registered yet. Be the first team to join this fixture!</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <aside class="panel" style="position:sticky; top:92px;">
+      <h2 style="font-family:var(--font-display); margin:0 0 6px;">Select Ticket Tier</h2>
+      <p class="muted small" style="margin:0 0 16px;">Seats are allocated automatically and dispatched via Amazon SNS alerts.</p>
+
+      <div id="booking-feedback"></div>
+
+      <div class="tier-list" id="tier-list"></div>
+
+      <div class="form-row mt-2">
+        <div class="form-group">
+          <label for="booking-qty">Quantity (max 10)</label>
+          <select id="booking-qty" class="form-control">
+            {% for n in range(1, 11) %}
+              <option value="{{ n }}">{{ n }} Ticket{% if n > 1 %}s{% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="booking-phone">SNS Alert Phone (optional)</label>
+          <input id="booking-phone" class="form-control" type="text" placeholder="+91-XXXXXXXXXX" value="{{ current_user.phone if current_user and current_user.phone != 'Not provided' else '' }}" />
+        </div>
+      </div>
+
+      <div class="summary-box">
+        <div class="summary-row">
+          <span id="sum-tier-label">Select a tier</span>
+          <span id="sum-subtotal">$0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Platform Convenience Fee (5%)</span>
+          <span id="sum-fee">$0.00</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total Payable</span>
+          <span id="sum-total" style="color:var(--accent-lime);">$0.00</span>
+        </div>
+      </div>
+
+      {% if event.status in ['CANCELLED', 'COMPLETED'] %}
+        <button class="btn btn-outline btn-block btn-lg" disabled>Booking Closed ({{ event.status }})</button>
+      {% elif current_user %}
+        <button class="btn btn-primary btn-block btn-lg" id="confirm-booking-btn" type="button">
+          Confirm &amp; Book Tickets
+        </button>
+      {% else %}
+        <a class="btn btn-primary btn-block btn-lg" href="/login?next=/events/{{ event.event_id }}">
+          Sign In to Book Tickets
+        </a>
+      {% endif %}
+
+      <p class="small muted mt-2" style="margin-bottom:0; text-align:center;">
+        Free 100% refund when cancelled 7+ days before match day.
+      </p>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    let eventData = {{ event | tojson }};
+    let selectedTierId = null;
+
+    const tierList = document.getElementById("tier-list");
+    const qtyEl = document.getElementById("booking-qty");
+    const bookBtn = document.getElementById("confirm-booking-btn");
+    const feedback = document.getElementById("booking-feedback");
+
+    function pickDefaultTier() {
+      const open = (eventData.tiers || []).find((t) => (t.capacity - t.sold) > 0);
+      selectedTierId = open ? open.tier_id : (eventData.tiers[0] ? eventData.tiers[0].tier_id : null);
+    }
+
+    function updateSummary() {
+      const tier = (eventData.tiers || []).find((t) => t.tier_id === selectedTierId);
+      const qty = parseInt(qtyEl.value, 10) || 1;
+      if (!tier) {
+        document.getElementById("sum-tier-label").textContent = "Select a tier";
+        document.getElementById("sum-subtotal").textContent = "$0.00";
+        document.getElementById("sum-fee").textContent = "$0.00";
+        document.getElementById("sum-total").textContent = "$0.00";
+        return;
+      }
+      const subtotal = Number(tier.price) * qty;
+      const fee = subtotal * 0.05;
+      const total = subtotal + fee;
+      document.getElementById("sum-tier-label").textContent = `${qty}× ${tier.name}`;
+      document.getElementById("sum-subtotal").textContent = SportSphere.currency(subtotal);
+      document.getElementById("sum-fee").textContent = SportSphere.currency(fee);
+      document.getElementById("sum-total").textContent = SportSphere.currency(total);
+
+      if (bookBtn) {
+        const left = tier.capacity - tier.sold;
+        bookBtn.disabled = left < qty || eventData.status === "SOLD_OUT";
+        bookBtn.textContent = left < qty ? `Only ${left} Seat(s) Left` : `Confirm & Book (${SportSphere.currency(total)})`;
+      }
+    }
+
+    function renderTiers() {
+      tierList.innerHTML = (eventData.tiers || []).map((t) => {
+        const left = Math.max(0, t.capacity - t.sold);
+        const disabled = left === 0;
+        const selected = t.tier_id === selectedTierId && !disabled;
+        return `
+          <div class="tier-item ${selected ? "selected" : ""} ${disabled ? "disabled" : ""}" data-tier-id="${SportSphere.esc(t.tier_id)}">
+            <div>
+              <div class="tier-name">${SportSphere.esc(t.name)}</div>
+              <div class="tier-perks">${SportSphere.esc(t.perks)}</div>
+            </div>
+            <div class="tier-price">
+              <strong>${SportSphere.currency(t.price)}</strong>
+              <span>${disabled ? "Sold out" : `${left} left`}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      tierList.querySelectorAll(".tier-item:not(.disabled)").forEach((el) => {
+        el.addEventListener("click", () => {
+          selectedTierId = el.dataset.tierId;
+          renderTiers();
+          updateSummary();
+        });
+      });
+
+      document.getElementById("detail-seats-pill").textContent =
+        `${eventData.available_seats} / ${eventData.total_capacity} Seats Open`;
+      document.getElementById("detail-occupancy-label").textContent = `${eventData.occupancy_pct}%`;
+      const bar = document.getElementById("detail-occupancy-bar");
+      bar.style.width = `${Math.min(100, eventData.occupancy_pct)}%`;
+      bar.classList.toggle("high", eventData.occupancy_pct >= 80);
+      const badge = document.getElementById("detail-status-badge");
+      badge.className = `badge badge-${String(eventData.status).toLowerCase()}`;
+      badge.textContent = SportSphere.statusLabel(eventData.status);
+    }
+
+    qtyEl.addEventListener("change", updateSummary);
+
+    if (bookBtn) {
+      bookBtn.addEventListener("click", async () => {
+        feedback.innerHTML = "";
+        bookBtn.disabled = true;
+        bookBtn.textContent = "Processing Booking…";
+        try {
+          const resp = await SportSphere.api("/api/bookings", {
+            method: "POST",
+            body: {
+              event_id: eventData.event_id,
+              tier_id: selectedTierId,
+              quantity: parseInt(qtyEl.value, 10),
+              notify_phone: document.getElementById("booking-phone").value.trim(),
+            },
+          });
+          eventData = resp.event;
+          const b = resp.booking;
+          feedback.innerHTML = `
+            <div class="alert alert-success">
+              <strong>Booking Confirmed!</strong><br />
+              Code: <span class="mono">${SportSphere.esc(b.ticket_code)}</span><br />
+              Seats: ${SportSphere.esc(b.seat_numbers.join(", "))}<br />
+              SNS Alert: <strong>${SportSphere.esc(resp.notification.mode)}</strong><br />
+              <a href="/my-tickets" class="btn btn-primary btn-sm mt-1">View Digital Ticket Pass →</a>
+            </div>
+          `;
+          SportSphere.toast(`Booked ${b.quantity} ticket(s)! Code: ${b.ticket_code}`, "success");
+          pickDefaultTier();
+          renderTiers();
+          updateSummary();
+        } catch (err) {
+          feedback.innerHTML = `<div class="alert alert-error">${SportSphere.esc(err.message)}</div>`;
+          SportSphere.toast(err.message, "error");
+          updateSummary();
+        }
+      });
+    }
+
+    pickDefaultTier();
+    renderTiers();
+    updateSummary();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="SportSphere logo">
+  <defs>
+    <linearGradient id="ss-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a3e635"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="44" height="44" rx="13" fill="#0f172a" stroke="url(#ss-grad)" stroke-width="2.5"/>
+  <circle cx="24" cy="24" r="12.5" fill="none" stroke="url(#ss-grad)" stroke-width="2.5"/>
+  <path d="M12.5 24 Q24 14 35.5 24 Q24 34 12.5 24 Z" fill="none" stroke="#a3e635" stroke-width="2"/>
+  <line x1="24" y1="11.5" x2="24" y2="36.5" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="24" cy="24" r="3" fill="#a3e635"/>
+</svg>

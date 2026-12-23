@@ -1,0 +1,564 @@
+{% extends "base.html" %}
+{% block title %}Organizer Command Center — SportSphere{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header flex-between">
+    <div>
+      <h1>Organizer Command Center</h1>
+      <p>Manage events, stadium check-ins, tournament rosters, analytics, and Amazon SNS broadcasts.</p>
+    </div>
+    <button class="btn btn-primary" id="open-create-event" type="button">+ Create Event</button>
+  </div>
+
+  <div class="tabs" id="org-tabs">
+    <button class="tab-btn active" data-tab="overview" type="button">Overview &amp; Analytics</button>
+    <button class="tab-btn" data-tab="events" type="button">Manage Events</button>
+    <button class="tab-btn" data-tab="checkin" type="button">Gate Check-In</button>
+    <button class="tab-btn" data-tab="teams" type="button">Team Approvals</button>
+    <button class="tab-btn" data-tab="sns" type="button">SNS Broadcast &amp; Logs</button>
+    <button class="tab-btn" data-tab="cloud" type="button">AWS Cloud Status</button>
+  </div>
+
+  <!-- Tab 1: Overview -->
+  <section class="tab-pane active" id="tab-overview">
+    <div class="stats-strip" id="org-kpis"></div>
+    <div class="cards-grid-2">
+      <div class="panel">
+        <h3 style="margin-top:0;">Estimated Box Office by Sport</h3>
+        <div id="sport-revenue-chart"></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0;">Top Events by Occupancy</h3>
+        <div id="top-events-chart"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 2: Manage Events -->
+  <section class="tab-pane" id="tab-events">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Event</th><th>Sport</th><th>Schedule</th><th>Venue</th><th>Seats Sold</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="org-events-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Tab 3: Gate Check-In -->
+  <section class="tab-pane" id="tab-checkin">
+    <div class="detail-layout" style="margin-top:0;">
+      <div class="panel">
+        <h3 style="margin-top:0;">Digital E-Ticket Gate Scanner</h3>
+        <p class="small muted">Enter or paste a spectator ticket code (e.g., <span class="mono">SSP-01-A94F2C</span>) to verify and admit.</p>
+        <form id="verify-ticket-form" class="flex-gap mt-2">
+          <input id="scan-code" class="form-control mono" style="flex:1;" placeholder="SSP-01-XXXXXX" required />
+          <button class="btn btn-secondary" type="submit">Verify Code</button>
+        </form>
+        <div id="scan-result" class="mt-2"></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0;">Recent Bookings Feed</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>Code</th><th>Fan</th><th>Qty</th><th>Status</th></tr>
+            </thead>
+            <tbody id="org-bookings-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 4: Team Approvals -->
+  <section class="tab-pane" id="tab-teams">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Team / Squad</th><th>Tournament</th><th>Captain</th><th>Roster</th><th>Status</th><th>Update Status</th></tr>
+        </thead>
+        <tbody id="org-teams-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Tab 5: SNS Broadcast -->
+  <section class="tab-pane" id="tab-sns">
+    <div class="detail-layout" style="margin-top:0;">
+      <div class="panel">
+        <h3 style="margin-top:0;">Dispatch SNS Announcement</h3>
+        <p class="small muted">Publishes to Amazon SNS Topic ARN in AWS mode, or simulates &amp; persists locally in demo mode.</p>
+        <form id="sns-broadcast-form">
+          <div class="form-group">
+            <label for="sns-event">Related Event</label>
+            <select id="sns-event" class="form-control">
+              <option value="GLOBAL">Global (All Subscribers)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sns-subject">Subject</label>
+            <input id="sns-subject" class="form-control" placeholder="e.g., Gate Entry Update & Weather Notice" required />
+          </div>
+          <div class="form-group">
+            <label for="sns-message">Announcement Message</label>
+            <textarea id="sns-message" class="form-control" rows="4" placeholder="Enter real-time alert message for attendees…" required></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Publish SNS Notification</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0;">SNS Notification History</h3>
+        <div class="table-wrap" style="max-height:460px; overflow-y:auto;">
+          <table class="data-table">
+            <thead>
+              <tr><th>Type</th><th>Subject &amp; Message</th><th>Mode</th></tr>
+            </thead>
+            <tbody id="org-sns-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 6: AWS Cloud Status -->
+  <section class="tab-pane" id="tab-cloud">
+    <div class="panel" id="cloud-status-panel">Loading system health…</div>
+  </section>
+</div>
+
+<!-- Create / Edit Event Modal -->
+<div class="modal-backdrop" id="event-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="event-modal-title">Create New Sports Event</h3>
+      <button class="icon-btn" id="close-event-modal" type="button">×</button>
+    </div>
+    <form id="event-form">
+      <input type="hidden" id="ev-id" />
+      <div class="form-group">
+        <label for="ev-title">Event Title</label>
+        <input id="ev-title" class="form-control" required placeholder="e.g., Inter-City Football Supercup" />
+      </div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label for="ev-sport">Sport</label>
+          <select id="ev-sport" class="form-control">
+            {% for sp in valid_sports %}<option value="{{ sp }}">{{ sp }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="ev-category">Category</label>
+          <input id="ev-category" class="form-control" value="Championship" />
+        </div>
+        <div class="form-group">
+          <label for="ev-venue">Venue</label>
+          <select id="ev-venue" class="form-control">
+            {% for v in venues %}
+              <option value="{{ v.venue_id }}">{{ v.name }} ({{ v.city }})</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="form-group">
+          <label for="ev-date">Date</label>
+          <input id="ev-date" class="form-control" type="date" required />
+        </div>
+        <div class="form-group">
+          <label for="ev-time">Kickoff / Start Time</label>
+          <input id="ev-time" class="form-control" type="time" value="19:00" required />
+        </div>
+        <div class="form-group">
+          <label for="ev-status">Status</label>
+          <select id="ev-status" class="form-control">
+            <option value="UPCOMING">UPCOMING</option>
+            <option value="FILLING_FAST">FILLING_FAST</option>
+            <option value="COMPLETED">COMPLETED</option>
+            <option value="CANCELLED">CANCELLED</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="ev-teams">Matchup / Teams Summary</label>
+        <input id="ev-teams" class="form-control" placeholder="e.g., Team Alpha vs Team Omega" />
+      </div>
+      <div class="form-group">
+        <label for="ev-desc">Description</label>
+        <textarea id="ev-desc" class="form-control" rows="2"></textarea>
+      </div>
+
+      <div class="flex-between mb-2">
+        <strong>Ticket Tiers &amp; Pricing</strong>
+        <button class="btn btn-outline btn-sm" id="add-tier-row" type="button">+ Add Tier</button>
+      </div>
+      <div id="tier-editor-rows"></div>
+
+      <button class="btn btn-primary btn-block mt-2" type="submit">Save Event</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const isAdmin = {{ 'true' if current_user and current_user.role == 'admin' else 'false' }};
+    let eventsCache = [];
+
+    // Tabs switching
+    document.querySelectorAll("#org-tabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#org-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    async function loadAnalytics() {
+      const data = await SportSphere.api("/api/analytics");
+      const s = data.summary;
+      document.getElementById("org-kpis").innerHTML = `
+        <div class="stat-card"><div class="stat-label">Estimated Box Office</div><div class="stat-value lime">${SportSphere.currency(s.estimated_box_office)}</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Occupancy</div><div class="stat-value cyan">${s.avg_occupancy_pct}%</div></div>
+        <div class="stat-card"><div class="stat-label">Tickets Sold</div><div class="stat-value amber">${s.tickets_sold} / ${s.total_capacity}</div></div>
+        <div class="stat-card"><div class="stat-label">SNS Alerts Sent</div><div class="stat-value purple">${s.sns_notifications}</div></div>
+      `;
+
+      const maxRev = Math.max(1, ...(data.revenue_by_sport || []).map((r) => r.revenue));
+      document.getElementById("sport-revenue-chart").innerHTML = (data.revenue_by_sport || []).map((r) => `
+        <div class="chart-row">
+          <div class="chart-meta"><span><strong>${SportSphere.esc(r.sport)}</strong> (${r.seats_sold} seats)</span><span class="mono">${SportSphere.currency(r.revenue)}</span></div>
+          <div class="chart-track"><div class="chart-bar" style="width:${(r.revenue / maxRev) * 100}%"></div></div>
+        </div>
+      `).join("");
+
+      document.getElementById("top-events-chart").innerHTML = (data.top_events || []).map((e) => `
+        <div class="chart-row">
+          <div class="chart-meta"><span>${SportSphere.esc(e.title.slice(0, 34))}${e.title.length > 34 ? "…" : ""}</span><span class="mono">${e.occupancy_pct}%</span></div>
+          <div class="chart-track"><div class="chart-bar" style="width:${Math.min(100, e.occupancy_pct)}%"></div></div>
+        </div>
+      `).join("");
+    }
+
+    async function loadEvents() {
+      const data = await SportSphere.api("/api/events");
+      eventsCache = data.events || [];
+      const snsSelect = document.getElementById("sns-event");
+      snsSelect.innerHTML = `<option value="GLOBAL">Global (All Subscribers)</option>` +
+        eventsCache.map((e) => `<option value="${SportSphere.esc(e.event_id)}">${SportSphere.esc(e.title)}</option>`).join("");
+
+      document.getElementById("org-events-body").innerHTML = eventsCache.map((e) => `
+        <tr>
+          <td><strong>${SportSphere.esc(e.title)}</strong><div class="small muted mono">${SportSphere.esc(e.event_id)}</div></td>
+          <td>${SportSphere.esc(e.sport)}</td>
+          <td class="small">${SportSphere.esc(e.event_date)}<br/>${SportSphere.esc(e.event_time)}</td>
+          <td class="small">${SportSphere.esc(e.venue_name)}</td>
+          <td>${e.total_sold} / ${e.total_capacity} <span class="muted small">(${e.occupancy_pct}%)</span></td>
+          <td><span class="badge badge-${String(e.status).toLowerCase()}">${SportSphere.esc(SportSphere.statusLabel(e.status))}</span></td>
+          <td>
+            <div class="flex-gap">
+              <button class="btn btn-secondary btn-sm edit-ev" data-id="${SportSphere.esc(e.event_id)}" type="button">Edit</button>
+              <button class="btn btn-danger btn-sm del-ev" data-id="${SportSphere.esc(e.event_id)}" type="button">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+
+      document.querySelectorAll(".edit-ev").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ev = eventsCache.find((x) => x.event_id === btn.dataset.id);
+          if (ev) openEventModal(ev);
+        });
+      });
+
+      document.querySelectorAll(".del-ev").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Permanently delete this event?")) return;
+          try {
+            const res = await SportSphere.api(`/api/events/${encodeURIComponent(btn.dataset.id)}`, { method: "DELETE" });
+            SportSphere.toast(res.message, "info");
+            refreshAll();
+          } catch (err) {
+            SportSphere.toast(err.message, "error");
+          }
+        });
+      });
+    }
+
+    async function loadBookings() {
+      const data = await SportSphere.api("/api/bookings?scope=all");
+      const rows = (data.bookings || []).slice(0, 12);
+      document.getElementById("org-bookings-body").innerHTML = rows.length
+        ? rows.map((b) => `
+          <tr>
+            <td class="mono small">${SportSphere.esc(b.ticket_code)}</td>
+            <td class="small">${SportSphere.esc(b.user_name)}</td>
+            <td>${b.quantity}</td>
+            <td><span class="badge badge-${String(b.status).toLowerCase()}">${SportSphere.esc(b.status)}</span></td>
+          </tr>`).join("")
+        : `<tr><td colspan="4" class="muted">No bookings yet.</td></tr>`;
+    }
+
+    async function loadTeams() {
+      const data = await SportSphere.api("/api/teams");
+      const teams = data.teams || [];
+      document.getElementById("org-teams-body").innerHTML = teams.length
+        ? teams.map((t) => `
+          <tr>
+            <td><strong>${SportSphere.esc(t.team_name)}</strong><div class="small muted">${SportSphere.esc(t.division)}</div></td>
+            <td class="small">${SportSphere.esc(t.event_title)}</td>
+            <td class="small">${SportSphere.esc(t.captain_name)}<div class="muted">${SportSphere.esc(t.captain_email)}</div></td>
+            <td>${t.roster_size}</td>
+            <td><span class="badge badge-${String(t.status).toLowerCase()}">${SportSphere.esc(t.status)}</span></td>
+            <td>
+              <select class="form-control team-status-sel" data-id="${SportSphere.esc(t.team_id)}" style="padding:6px 10px; font-size:0.8rem;">
+                ${["PENDING", "APPROVED", "WAITLISTED", "REJECTED"].map((st) => `<option value="${st}" ${t.status === st ? "selected" : ""}>${st}</option>`).join("")}
+              </select>
+            </td>
+          </tr>`).join("")
+        : `<tr><td colspan="6" class="muted">No team registrations yet.</td></tr>`;
+
+      document.querySelectorAll(".team-status-sel").forEach((sel) => {
+        sel.addEventListener("change", async () => {
+          try {
+            const res = await SportSphere.api(`/api/teams/${encodeURIComponent(sel.dataset.id)}`, {
+              method: "PUT",
+              body: { status: sel.value },
+            });
+            SportSphere.toast(res.message, "success");
+            refreshAll();
+          } catch (err) {
+            SportSphere.toast(err.message, "error");
+          }
+        });
+      });
+    }
+
+    async function loadNotifications() {
+      const data = await SportSphere.api("/api/notifications?limit=40");
+      const notes = data.notifications || [];
+      document.getElementById("org-sns-body").innerHTML = notes.map((n) => `
+        <tr>
+          <td><span class="badge badge-sport">${SportSphere.esc(n.event_type)}</span></td>
+          <td class="small"><strong>${SportSphere.esc(n.subject)}</strong><div class="muted">${SportSphere.esc(n.message)}</div></td>
+          <td class="small mono">${SportSphere.esc(n.mode)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadHealth() {
+      const h = await SportSphere.api("/api/health");
+      document.getElementById("cloud-status-panel").innerHTML = `
+        <div class="flex-between mb-2">
+          <div>
+            <h3 style="margin:0;">System &amp; AWS Readiness</h3>
+            <p class="small muted" style="margin:4px 0 0;">Active Storage Mode: <strong>${SportSphere.esc(h.mode)}</strong> • Region: <span class="mono">${SportSphere.esc(h.aws_region)}</span></p>
+          </div>
+          ${isAdmin && h.mode === "LOCAL_DEMO" ? `<button class="btn btn-danger btn-sm" id="reset-demo-btn" type="button">Reset Local Demo Data</button>` : ""}
+        </div>
+        ${h.aws_notice ? `<div class="alert alert-info">AWS Notice: ${SportSphere.esc(h.aws_notice)}</div>` : ""}
+        <div class="form-row small">
+          <div><strong>Boto3 SDK Installed:</strong> ${h.boto3_available ? "Yes ✓" : "No"}</div>
+          <div><strong>SNS Topic ARN:</strong> <span class="mono">${SportSphere.esc(h.sns_topic_arn_masked)}</span></div>
+          <div><strong>Requested Mode:</strong> <span class="mono">${SportSphere.esc(h.requested_mode)}</span></div>
+          <div><strong>Local Store:</strong> <span class="mono">${SportSphere.esc(h.local_storage_path || "N/A (AWS DynamoDB)")}</span></div>
+        </div>
+        <h4 class="mt-3 mb-2">Configured DynamoDB Table Mapping</h4>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Entity</th><th>DynamoDB Table Name</th><th>Current Records</th></tr></thead>
+            <tbody>
+              ${Object.entries(h.tables).map(([k, tbl]) => `
+                <tr><td>${SportSphere.esc(k.toUpperCase())}</td><td class="mono">${SportSphere.esc(tbl)}</td><td><strong>${h.counts[k] ?? 0}</strong></td></tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      const resetBtn = document.getElementById("reset-demo-btn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", async () => {
+          if (!confirm("Reset all local demo records back to default sample data?")) return;
+          try {
+            const res = await SportSphere.api("/api/admin/reset-demo", { method: "POST" });
+            SportSphere.toast(res.message, "info");
+            refreshAll();
+          } catch (err) {
+            SportSphere.toast(err.message, "error");
+          }
+        });
+      }
+    }
+
+    // Event Modal & Tier Editor
+    const modal = document.getElementById("event-modal");
+    const tierContainer = document.getElementById("tier-editor-rows");
+
+    function addTierRow(tier = { name: "", price: 45, capacity: 100, perks: "Standard seating" }) {
+      const div = document.createElement("div");
+      div.className = "tier-row-editor";
+      div.innerHTML = `
+        <div class="form-row-3">
+          <input class="form-control t-name" placeholder="Tier Name (e.g., VIP Box)" value="${SportSphere.esc(tier.name)}" required />
+          <input class="form-control t-price" type="number" min="0" step="0.01" placeholder="Price" value="${SportSphere.esc(tier.price)}" required />
+          <input class="form-control t-cap" type="number" min="1" placeholder="Capacity" value="${SportSphere.esc(tier.capacity)}" required />
+        </div>
+        <div class="flex-gap mt-1">
+          <input class="form-control t-perks" style="flex:1;" placeholder="Perks" value="${SportSphere.esc(tier.perks || "")}" />
+          <input type="hidden" class="t-id" value="${SportSphere.esc(tier.tier_id || "")}" />
+          <button class="btn btn-danger btn-sm rm-tier" type="button">Remove</button>
+        </div>
+      `;
+      div.querySelector(".rm-tier").addEventListener("click", () => {
+        if (tierContainer.children.length > 1) div.remove();
+      });
+      tierContainer.appendChild(div);
+    }
+
+    function openEventModal(ev = null) {
+      document.getElementById("event-modal-title").textContent = ev ? "Edit Sports Event" : "Create New Sports Event";
+      document.getElementById("ev-id").value = ev ? ev.event_id : "";
+      document.getElementById("ev-title").value = ev ? ev.title : "";
+      document.getElementById("ev-sport").value = ev ? ev.sport : "Football";
+      document.getElementById("ev-category").value = ev ? ev.category : "Championship";
+      if (ev) document.getElementById("ev-venue").value = ev.venue_id;
+      document.getElementById("ev-date").value = ev ? ev.event_date : new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+      document.getElementById("ev-time").value = ev ? ev.event_time : "19:00";
+      document.getElementById("ev-status").value = ev ? ev.status : "UPCOMING";
+      document.getElementById("ev-teams").value = ev ? ev.teams_summary : "";
+      document.getElementById("ev-desc").value = ev ? ev.description : "";
+
+      tierContainer.innerHTML = "";
+      if (ev && ev.tiers && ev.tiers.length) {
+        ev.tiers.forEach((t) => addTierRow(t));
+      } else {
+        addTierRow({ tier_id: "VIP", name: "VIP Lounge", price: 140, capacity: 40, perks: "Hospitality & priority gate" });
+        addTierRow({ tier_id: "GEN", name: "General Stand", price: 35, capacity: 160, perks: "Unobstructed arena view" });
+      }
+      modal.classList.add("open");
+    }
+
+    document.getElementById("open-create-event").addEventListener("click", () => openEventModal(null));
+    document.getElementById("close-event-modal").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("add-tier-row").addEventListener("click", () => addTierRow());
+
+    document.getElementById("event-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("ev-id").value;
+      const tiers = Array.from(tierContainer.querySelectorAll(".tier-row-editor")).map((row) => ({
+        tier_id: row.querySelector(".t-id").value.trim(),
+        name: row.querySelector(".t-name").value.trim(),
+        price: parseFloat(row.querySelector(".t-price").value),
+        capacity: parseInt(row.querySelector(".t-cap").value, 10),
+        perks: row.querySelector(".t-perks").value.trim(),
+      }));
+      const payload = {
+        title: document.getElementById("ev-title").value.trim(),
+        sport: document.getElementById("ev-sport").value,
+        category: document.getElementById("ev-category").value.trim(),
+        venue_id: document.getElementById("ev-venue").value,
+        event_date: document.getElementById("ev-date").value,
+        event_time: document.getElementById("ev-time").value,
+        status: document.getElementById("ev-status").value,
+        teams_summary: document.getElementById("ev-teams").value.trim(),
+        description: document.getElementById("ev-desc").value.trim(),
+        tiers,
+      };
+      try {
+        const res = await SportSphere.api(id ? `/api/events/${encodeURIComponent(id)}` : "/api/events", {
+          method: id ? "PUT" : "POST",
+          body: payload,
+        });
+        SportSphere.toast(res.message, "success");
+        modal.classList.remove("open");
+        refreshAll();
+      } catch (err) {
+        SportSphere.toast(err.message, "error");
+      }
+    });
+
+    // Gate Verification & Check-In
+    document.getElementById("verify-ticket-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("scan-code").value.trim();
+      const out = document.getElementById("scan-result");
+      out.innerHTML = "";
+      try {
+        const res = await SportSphere.api("/api/tickets/verify", {
+          method: "POST",
+          body: { ticket_code: code },
+        });
+        const b = res.booking;
+        out.innerHTML = `
+          <div class="alert ${res.valid ? "alert-success" : "alert-error"}">
+            <strong>${res.valid ? "VALID TICKET — READY FOR ENTRY" : `STATUS: ${SportSphere.esc(b.status)}`}</strong><br/>
+            Attendee: ${SportSphere.esc(b.user_name)} (${SportSphere.esc(b.user_email)})<br/>
+            Event: ${SportSphere.esc(b.event_title)}<br/>
+            Seats: ${SportSphere.esc((b.seat_numbers || []).join(", "))} (${b.quantity}× ${SportSphere.esc(b.tier_name)})
+            ${res.valid ? `<div class="mt-2"><button class="btn btn-primary btn-sm" id="admit-btn" type="button">Mark Checked-In</button></div>` : ""}
+          </div>
+        `;
+        const admitBtn = document.getElementById("admit-btn");
+        if (admitBtn) {
+          admitBtn.addEventListener("click", async () => {
+            try {
+              const ci = await SportSphere.api("/api/tickets/checkin", {
+                method: "POST",
+                body: { ticket_code: b.ticket_code },
+              });
+              SportSphere.toast(ci.message, "success");
+              out.innerHTML = `<div class="alert alert-success">✅ ${SportSphere.esc(ci.message)}</div>`;
+              refreshAll();
+            } catch (err) {
+              SportSphere.toast(err.message, "error");
+            }
+          });
+        }
+      } catch (err) {
+        out.innerHTML = `<div class="alert alert-error">${SportSphere.esc(err.message)}</div>`;
+      }
+    });
+
+    // SNS Broadcast
+    document.getElementById("sns-broadcast-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const res = await SportSphere.api("/api/notifications/broadcast", {
+          method: "POST",
+          body: {
+            event_id: document.getElementById("sns-event").value,
+            subject: document.getElementById("sns-subject").value.trim(),
+            message: document.getElementById("sns-message").value.trim(),
+          },
+        });
+        SportSphere.toast(res.message, "success");
+        e.target.reset();
+        refreshAll();
+      } catch (err) {
+        SportSphere.toast(err.message, "error");
+      }
+    });
+
+    async function refreshAll() {
+      try {
+        await Promise.all([
+          loadAnalytics(),
+          loadEvents(),
+          loadBookings(),
+          loadTeams(),
+          loadNotifications(),
+          loadHealth(),
+        ]);
+      } catch (err) {
+        SportSphere.toast(err.message, "error");
+      }
+    }
+
+    refreshAll();
+  });
+</script>
+{% endblock %}

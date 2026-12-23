@@ -1,0 +1,34 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SportSphereDynamoDBLeastPrivilege",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:DescribeTable",
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Query",
+        "dynamodb:Scan"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/SportSphere_Users",
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/SportSphere_Venues",
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/SportSphere_Events",
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/SportSphere_Bookings",
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/SportSphere_Teams",
+        "arn:aws:dynamodb:us-east-1:ACCOUNT_ID:table/SportSphere_Notifications"
+      ]
+    },
+    {
+      "Sid": "SportSphereSNSPublishOnly",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish"
+      ],
+      "Resource": "arn:aws:sns:us-east-1:ACCOUNT_ID:SportSphere-Alerts"
+    }
+  ]
+}

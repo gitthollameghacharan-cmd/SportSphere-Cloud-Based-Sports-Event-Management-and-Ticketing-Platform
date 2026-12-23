@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}Team &amp; Athlete Registration — SportSphere{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1>Team &amp; Athlete Registration Hub</h1>
+    <p>Enter squads or individual competitors into upcoming SportSphere tournaments and track approval status.</p>
+  </div>
+
+  <div class="detail-layout">
+    <section class="panel">
+      <div class="flex-between mb-2">
+        <h2 style="margin:0; font-family:var(--font-display);">Registered Squads</h2>
+        <select id="teams-event-filter" class="form-control" style="max-width:260px;">
+          <option value="">All Tournaments</option>
+          {% for ev in events %}
+            <option value="{{ ev.event_id }}">{{ ev.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Team / Squad</th><th>Tournament</th><th>Captain</th><th>Roster</th><th>Status</th></tr>
+          </thead>
+          <tbody id="teams-table-body">
+            <tr><td colspan="5" class="muted">Loading registrations…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h2 style="margin:0 0 6px; font-family:var(--font-display);">Register a Team / Athlete</h2>
+      <p class="small muted" style="margin:0 0 18px;">Organizers review entries and send instant SNS confirmation emails.</p>
+
+      {% if current_user %}
+        <div id="team-feedback"></div>
+        <form id="team-register-form">
+          <div class="form-group">
+            <label for="team-event">Select Tournament</label>
+            <select id="team-event" class="form-control" required>
+              {% for ev in events %}
+                <option value="{{ ev.event_id }}">{{ ev.title }} ({{ ev.sport }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="team-name">Team / Athlete Name</label>
+            <input id="team-name" class="form-control" type="text" placeholder="e.g., Metro Falcons FC" required />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="captain-name">Captain / Coach Name</label>
+              <input id="captain-name" class="form-control" type="text" value="{{ current_user.full_name }}" required />
+            </div>
+            <div class="form-group">
+              <label for="roster-size">Roster Size</label>
+              <input id="roster-size" class="form-control" type="number" min="1" max="40" value="11" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="captain-email">Captain Email</label>
+              <input id="captain-email" class="form-control" type="email" value="{{ current_user.email }}" required />
+            </div>
+            <div class="form-group">
+              <label for="contact-phone">Phone Number</label>
+              <input id="contact-phone" class="form-control" type="text" value="{{ current_user.phone if current_user.phone != 'Not provided' else '' }}" placeholder="+91-98XXXXXXXX" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="division">Division / Category</label>
+            <input id="division" class="form-control" type="text" placeholder="Open Division / Premier Pro / U-21" value="Open Division" />
+          </div>
+          <div class="form-group">
+            <label for="team-notes">Notes (Kit color, qualifying record, etc.)</label>
+            <textarea id="team-notes" class="form-control" rows="2" placeholder="Optional notes for tournament desk…"></textarea>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">Submit Team Registration</button>
+        </form>
+      {% else %}
+        <div class="alert alert-info">Please sign in to register a team or athlete for tournaments.</div>
+        <a class="btn btn-primary btn-block" href="/login?next=/teams">Sign In to Register</a>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const filterEl = document.getElementById("teams-event-filter");
+    const tbody = document.getElementById("teams-table-body");
+    const urlParams = new URLSearchParams(window.location.search);
+    const presetEvent = urlParams.get("event_id");
+    if (presetEvent) {
+      filterEl.value = presetEvent;
+      const selectEl = document.getElementById("team-event");
+      if (selectEl) selectEl.value = presetEvent;
+    }
+
+    async function loadTeams() {
+      try {
+        const eid = filterEl.value;
+        const resp = await SportSphere.api(eid ? `/api/teams?event_id=${encodeURIComponent(eid)}` : "/api/teams");
+        const teams = resp.teams || [];
+        if (!teams.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="muted">No teams registered for this selection yet.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = teams.map((t) => `
+          <tr>
+            <td><strong>${SportSphere.esc(t.team_name)}</strong><div class="small muted">${SportSphere.esc(t.division)} • ${SportSphere.esc(t.sport)}</div></td>
+            <td class="small">${SportSphere.esc(t.event_title)}</td>
+            <td class="small">${SportSphere.esc(t.captain_name)}<div class="muted">${SportSphere.esc(t.captain_email)}</div></td>
+            <td>${SportSphere.esc(t.roster_size)}</td>
+            <td><span class="badge badge-${String(t.status).toLowerCase()}">${SportSphere.esc(t.status)}</span></td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#fda4af;">${SportSphere.esc(err.message)}</td></tr>`;
+      }
+    }
+
+    filterEl.addEventListener("change", loadTeams);
+
+    const form = document.getElementById("team-register-form");
+    if (form) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fb = document.getElementById("team-feedback");
+        fb.innerHTML = "";
+        try {
+          const resp = await SportSphere.api("/api/teams", {
+            method: "POST",
+            body: {
+              event_id: document.getElementById("team-event").value,
+              team_name: document.getElementById("team-name").value.trim(),
+              captain_name: document.getElementById("captain-name").value.trim(),
+              captain_email: document.getElementById("captain-email").value.trim(),
+              contact_phone: document.getElementById("contact-phone").value.trim(),
+              roster_size: parseInt(document.getElementById("roster-size").value, 10),
+              division: document.getElementById("division").value.trim(),
+              notes: document.getElementById("team-notes").value.trim(),
+            },
+          });
+          fb.innerHTML = `<div class="alert alert-success">${SportSphere.esc(resp.message)}</div>`;
+          SportSphere.toast(resp.message, "success");
+          document.getElementById("team-name").value = "";
+          document.getElementById("team-notes").value = "";
+          loadTeams();
+        } catch (err) {
+          fb.innerHTML = `<div class="alert alert-error">${SportSphere.esc(err.message)}</div>`;
+          SportSphere.toast(err.message, "error");
+        }
+      });
+    }
+
+    loadTeams();
+  });
+</script>
+{% endblock %}

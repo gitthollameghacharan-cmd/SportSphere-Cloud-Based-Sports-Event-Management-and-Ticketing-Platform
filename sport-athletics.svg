@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="Athletics track and field">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4c0519"/>
+      <stop offset="50%" stop-color="#1e1633"/>
+      <stop offset="100%" stop-color="#070b14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="30%" cy="70%" r="55%">
+      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg)"/>
+  <rect width="800" height="420" fill="url(#glow)"/>
+  <g stroke="#fb7185" stroke-opacity="0.34" fill="none" stroke-width="3">
+    <path d="M-20 390 Q320 220 820 330"/>
+    <path d="M-20 365 Q320 195 820 305"/>
+    <path d="M-20 340 Q320 170 820 280"/>
+    <path d="M-20 315 Q320 145 820 255"/>
+    <path d="M-20 290 Q320 120 820 230"/>
+  </g>
+  <text x="52" y="88" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" letter-spacing="4" fill="#fb7185">ATHLETICS • TRACK &amp; FIELD</text>
+</svg>

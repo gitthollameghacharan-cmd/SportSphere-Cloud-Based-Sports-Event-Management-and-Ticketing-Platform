@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" role="img" aria-label="Basketball arena court">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#431407"/>
+      <stop offset="50%" stop-color="#1e1b2e"/>
+      <stop offset="100%" stop-color="#070b14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="420" fill="url(#bg)"/>
+  <rect width="800" height="420" fill="url(#glow)"/>
+  <g stroke="#fb923c" stroke-opacity="0.32" fill="none" stroke-width="2.5">
+    <path d="M120 420 Q400 180 680 420"/>
+    <circle cx="400" cy="360" r="68"/>
+    <circle cx="550" cy="195" r="46" fill="#f97316" fill-opacity="0.2" stroke="#fdba74"/>
+    <path d="M504 195 Q550 180 596 195"/>
+    <path d="M550 149 L550 241"/>
+    <path d="M518 162 Q550 195 518 228"/>
+    <path d="M582 162 Q550 195 582 228"/>
+  </g>
+  <text x="52" y="88" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" letter-spacing="4" fill="#fb923c">BASKETBALL • ARENA FINALS</text>
+</svg>

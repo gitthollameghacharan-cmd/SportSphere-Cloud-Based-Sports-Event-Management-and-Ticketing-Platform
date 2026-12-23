@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Create Account — SportSphere{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="auth-wrap">
+    <div class="auth-side">
+      <div>
+        <div class="eyebrow">🏟 Join SportSphere</div>
+        <h1 style="font-family:var(--font-display); font-size:2rem; margin:0 0 12px;">Your Season Pass Starts Here</h1>
+        <p class="muted">
+          Create a Fan account for instant ticket bookings and QR passes, or an Organizer account to publish fixtures and broadcast live SNS alerts.
+        </p>
+      </div>
+      <div class="small muted">
+        Zero AWS credentials ever required or stored on the client side.
+      </div>
+    </div>
+
+    <div class="auth-form">
+      <h2 style="margin:0 0 18px; font-family:var(--font-display);">Create Account</h2>
+      <div id="register-error"></div>
+      <form id="register-form">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input id="reg-name" class="form-control" required placeholder="e.g., Priya Sharma" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-email">Email</label>
+            <input id="reg-email" class="form-control" type="email" required placeholder="priya@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="reg-phone">Phone (optional)</label>
+            <input id="reg-phone" class="form-control" type="text" placeholder="+91-98XXXXXXXX" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reg-role">Account Type</label>
+            <select id="reg-role" class="form-control">
+              <option value="fan">Fan / Spectator</option>
+              <option value="organizer">Event Organizer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reg-sport">Favorite Sport</label>
+            <select id="reg-sport" class="form-control">
+              {% for sp in valid_sports %}<option value="{{ sp }}">{{ sp }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password (min 6 characters)</label>
+          <input id="reg-password" class="form-control" type="password" minlength="6" required placeholder="Create a strong password" />
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Create Free Account</button>
+      </form>
+      <p class="small muted mt-2" style="text-align:center;">
+        Already registered? <a href="/login" style="color:var(--accent-lime); font-weight:700;">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("register-error");
+      errEl.innerHTML = "";
+      try {
+        const res = await SportSphere.api("/api/auth/register", {
+          method: "POST",
+          body: {
+            full_name: document.getElementById("reg-name").value.trim(),
+            email: document.getElementById("reg-email").value.trim(),
+            phone: document.getElementById("reg-phone").value.trim(),
+            role: document.getElementById("reg-role").value,
+            favorite_sport: document.getElementById("reg-sport").value,
+            password: document.getElementById("reg-password").value,
+          },
+        });
+        SportSphere.toast("Welcome to SportSphere!", "success");
+        const dest = res.user.role === "organizer" ? "/organizer" : "/events";
+        setTimeout(() => (window.location.href = dest), 350);
+      } catch (err) {
+        errEl.innerHTML = `<div class="alert alert-error">${SportSphere.esc(err.message)}</div>`;
+      }
+    });
+  });
+</script>
+{% endblock %}

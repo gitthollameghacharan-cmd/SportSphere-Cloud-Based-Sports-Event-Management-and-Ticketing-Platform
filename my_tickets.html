@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}My Tickets — SportSphere{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header flex-between">
+    <div>
+      <h1>My Digital Ticket Vault</h1>
+      <p>Present your QR pass at stadium fast-lane gates or manage eligible cancellations.</p>
+    </div>
+    <div class="flex-gap no-print">
+      <button class="btn btn-outline btn-sm" type="button" onclick="window.print()">🖨 Print Passes</button>
+      <a class="btn btn-primary btn-sm" href="/events">+ Book More Tickets</a>
+    </div>
+  </div>
+
+  <div class="chip-row no-print" id="ticket-filter-chips">
+    <button class="chip active" data-filter="ALL" type="button">All Tickets</button>
+    <button class="chip" data-filter="CONFIRMED" type="button">Confirmed</button>
+    <button class="chip" data-filter="CHECKED_IN" type="button">Checked In</button>
+    <button class="chip" data-filter="CANCELLED" type="button">Cancelled</button>
+  </div>
+
+  <div class="cards-grid-2" id="tickets-container">
+    <div class="empty-state" style="grid-column:1/-1;"><h3>Loading your tickets…</h3></div>
+  </div>
+
+  <section class="section no-print">
+    <div class="section-header">
+      <div>
+        <h2>Recent SNS Notifications</h2>
+        <p>Live confirmations and stadium updates linked to your account.</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Event Type</th><th>Subject</th><th>Message</th><th>Channel / Mode</th><th>Time</th></tr>
+        </thead>
+        <tbody id="my-notifications-body">
+          <tr><td colspan="5" class="muted">Loading alerts…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    let allBookings = [];
+    let activeFilter = "ALL";
+    const container = document.getElementById("tickets-container");
+
+    function renderTickets() {
+      const filtered = activeFilter === "ALL"
+        ? allBookings
+        : allBookings.filter((b) => b.status === activeFilter);
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="empty-state" style="grid-column:1/-1;">
+            <h3>No ${activeFilter === "ALL" ? "" : SportSphere.statusLabel(activeFilter).toLowerCase()} tickets found</h3>
+            <p>Explore live sports fixtures to book your next stadium experience.</p>
+            <a href="/events" class="btn btn-primary btn-sm mt-2">Browse Events</a>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((b) => {
+        const statusCls = `badge-${String(b.status).toLowerCase()}`;
+        const canCancel = b.status === "CONFIRMED";
+        return `
+          <article class="ticket-card">
+            <div class="ticket-main">
+              <div class="flex-between">
+                <span class="badge ${statusCls}">${SportSphere.esc(SportSphere.statusLabel(b.status))}</span>
+                <span class="small muted mono">${SportSphere.esc(b.booking_id)}</span>
+              </div>
+              <h3 style="margin:2px 0; font-family:var(--font-display); font-size:1.1rem;">${SportSphere.esc(b.event_title)}</h3>
+              <div class="event-meta">
+                <span>📍 ${SportSphere.esc(b.venue_name)}, ${SportSphere.esc(b.city)}</span>
+                <span>📅 ${SportSphere.esc(SportSphere.formatDate(b.event_date))} • ${SportSphere.esc(b.event_time)}</span>
+                <span>🎟️ ${SportSphere.esc(b.quantity)}× ${SportSphere.esc(b.tier_name)} — Seats: <strong>${SportSphere.esc((b.seat_numbers || []).join(", "))}</strong></span>
+                <span>💳 Paid: <strong>${SportSphere.currency(b.total_amount)}</strong>
+                  ${b.status === "CANCELLED" ? ` • Refund: <strong style="color:var(--accent-lime);">${SportSphere.currency(b.refund_amount)} (${b.refund_pct}%)</strong>` : ""}
+                </span>
+              </div>
+              <div class="flex-gap mt-1 no-print">
+                <a class="btn btn-outline btn-sm" href="/events/${encodeURIComponent(b.event_id)}">Event Details</a>
+                ${canCancel ? `<button class="btn btn-danger btn-sm cancel-btn" data-id="${SportSphere.esc(b.booking_id)}" type="button">Cancel Booking</button>` : ""}
+              </div>
+            </div>
+            <div class="ticket-stub">
+              <div class="ticket-qr">${SportSphere.generateQrSvg(b.ticket_code)}</div>
+              <div class="ticket-code">${SportSphere.esc(b.ticket_code)}</div>
+              <span class="small muted">${b.status === "CHECKED_IN" ? "Used at Gate" : b.status === "CANCELLED" ? "Voided Pass" : "Scan at Gate"}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".cancel-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.id;
+          if (!confirm("Cancel this booking and release the seats back to inventory?")) return;
+          btn.disabled = true;
+          try {
+            const resp = await SportSphere.api(`/api/bookings/${encodeURIComponent(id)}/cancel`, { method: "POST" });
+            SportSphere.toast(resp.message, "info");
+            await loadAll();
+          } catch (err) {
+            SportSphere.toast(err.message, "error");
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    async function loadAll() {
+      try {
+        const [bkResp, ntResp] = await Promise.all([
+          SportSphere.api("/api/bookings?scope=mine"),
+          SportSphere.api("/api/notifications?limit=15"),
+        ]);
+        allBookings = bkResp.bookings || [];
+        renderTickets();
+
+        const notes = ntResp.notifications || [];
+        const tbody = document.getElementById("my-notifications-body");
+        if (!notes.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="muted">No alerts received yet.</td></tr>`;
+        } else {
+          tbody.innerHTML = notes.map((n) => `
+            <tr>
+              <td><span class="badge badge-sport">${SportSphere.esc(n.event_type)}</span></td>
+              <td><strong>${SportSphere.esc(n.subject)}</strong></td>
+              <td class="muted small">${SportSphere.esc(n.message)}</td>
+              <td class="small mono">${SportSphere.esc(n.mode)}</td>
+              <td class="small muted">${SportSphere.esc(String(n.timestamp || "").replace("T", " ").slice(0, 16))}</td>
+            </tr>
+          `).join("");
+        }
+      } catch (err) {
+        container.innerHTML = `<div class="alert alert-error" style="grid-column:1/-1;">${SportSphere.esc(err.message)}</div>`;
+      }
+    }
+
+    document.querySelectorAll("#ticket-filter-chips .chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#ticket-filter-chips .chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        activeFilter = chip.dataset.filter;
+        renderTickets();
+      });
+    });
+
+    loadAll();
+  });
+</script>
+{% endblock %}

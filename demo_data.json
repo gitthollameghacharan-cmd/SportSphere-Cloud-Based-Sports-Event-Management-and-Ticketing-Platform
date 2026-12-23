@@ -1,0 +1,692 @@
+{
+  "meta": {
+    "app": "SportSphere",
+    "version": "1.0.0",
+    "seeded_at": "2026-12-22T09:48:35+00:00"
+  },
+  "users": [
+    {
+      "user_id": "usr-admin-01",
+      "full_name": "Rohan Kulkarni",
+      "email": "admin@sportsphere.cloud",
+      "phone": "+91-9876500101",
+      "role": "admin",
+      "favorite_sport": "Cricket",
+      "password_hash": "scrypt:32768:8:1$ana3tvJthuMiCX1Y$31fa8f84cfb0e65d629fab914e69ed4f5f0d1d227abe4bc8b908889dcd7414884233b3283f7fd848f623204bb216d2f0cbf0943535829703707d04c1ab94e8bc",
+      "created_at": "2026-12-22T09:48:35+00:00"
+    },
+    {
+      "user_id": "usr-org-01",
+      "full_name": "Meera Nair",
+      "email": "organizer@sportsphere.cloud",
+      "phone": "+91-9876500202",
+      "role": "organizer",
+      "favorite_sport": "Football",
+      "password_hash": "scrypt:32768:8:1$cC1QfDfC7vZOcvf6$dc77292774c594f398d0221fcb734d9fc92d076cfb4469632afccdc3d9d66212961d267641dd16a2ccd763ce99ba03febc2169abc0d1e7851ab63da3e8a3b9ff",
+      "created_at": "2026-12-22T09:48:35+00:00"
+    },
+    {
+      "user_id": "usr-fan-01",
+      "full_name": "Arjun Deshmukh",
+      "email": "fan@sportsphere.cloud",
+      "phone": "+91-9876500303",
+      "role": "fan",
+      "favorite_sport": "Football",
+      "password_hash": "scrypt:32768:8:1$3ydTjyCseUh04xkQ$ab20834120536aafec4c9b3b5a6081108a97d869a6178500abf7b005bae946c7e29a2c258fbe00ffe6b9cfbbd881db50fe27a4ed105bb1d30ca28b44c72bb9cd",
+      "created_at": "2026-12-22T09:48:35+00:00"
+    },
+    {
+      "user_id": "usr-4acbefea",
+      "full_name": "priya",
+      "email": "jaswanthkapli4@gmail.com",
+      "phone": "9398210160",
+      "role": "fan",
+      "favorite_sport": "Cricket",
+      "password_hash": "scrypt:32768:8:1$heB7Yg86NifzEGip$10fe58ec18ad3928705a2066ce23a24e79ec3335f5fe33e5d042c84c2e3580bfa290ac84065aeeb34eff195ff89a7ef8b875e7e1bea1b543309b4ddc8149cef2",
+      "created_at": "2026-12-23T04:37:00+00:00"
+    }
+  ],
+  "venues": [
+    {
+      "venue_id": "ven-01",
+      "name": "Apex International Stadium",
+      "city": "Mumbai",
+      "state": "Maharashtra",
+      "capacity": 48000,
+      "surface_type": "Hybrid Turf",
+      "gates": "Gates A–H (QR Fast Lanes)",
+      "facilities": [
+        "Retractable Roof",
+        "4K Scoreboard",
+        "VIP Lounges",
+        "Metro Link"
+      ],
+      "address": "Marine Sports Precinct, Bandra Bay, Mumbai 400050",
+      "description": "Flagship coastal arena hosting international football finals and night T20 thrillers.",
+      "created_at": "2026-12-22T09:48:35+00:00"
+    },
+    {
+      "venue_id": "ven-02",
+      "name": "Horizon Cricket Oval",
+      "city": "Bengaluru",
+      "state": "Karnataka",
+      "capacity": 38000,
+      "surface_type": "Natural Bermuda Grass",
+      "gates": "Gates 1–12",
+      "facilities": [
+        "Floodlight Towers",
+        "Club Boxes",
+        "Player Tunnel",
+        "EV Parking"
+      ],
+      "address": "MG Sports Avenue, Cubbon Sector, Bengaluru 560001",
+      "description": "Electric bowl-shaped cricket venue known for high-scoring evening fixtures and roaring stands.",
+      "created_at": "2026-12-22T09:48:35+00:00"
+    },
+    {
+      "venue_id": "ven-03",
+      "name": "Vertex Indoor Arena",
+      "city": "Hyderabad",
+      "state": "Telangana",
+      "capacity": 14500,
+      "surface_type": "Hardwood / Acrylic Pro Court",
+      "gates": "North, East & South Concourses",
+      "facilities": [
+        "Climate Controlled",
+        "Acoustic Dome",
+        "Broadcast Suites",
+        "Food Court"
+      ],
+      "address": "Gachibowli Athletic Corridor, Hyderabad 500032",
+      "description": "Multi-purpose championship indoor dome for pro basketball, tennis masters, and badminton opens.",
+      "created_at": "2026-12-22T09:48:35+00:00"
+    },
+    {
+      "venue_id": "ven-04",
+      "name": "Velocity Street Circuit & Athletic Park",
+      "city": "Chennai",
+      "state": "Tamil Nadu",
+      "capacity": 26000,
+      "surface_type": "Mondo Track / FIA Grade Street Asphalt",
+      "gates": "Paddock & Grandstand Gates 1–6",
+      "facilities": [
+        "Pit Lane Suites",
+        "Fan Village",
+        "Medical Hub",
+        "Shuttle Bay"
+      ],
+      "address": "Marina Harbourfront Drive, Chennai 600005",
+      "description": "Iconic seaside motorsport circuit paired with an Olympic-grade athletics grandstand.",
+      "created_at": "2026-12-22T09:48:35+00:00"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "evt-football-01",
+      "title": "Champions Cup Final: Mumbai Strikers vs Delhi United",
+      "sport": "Football",
+      "category": "League Final",
+      "venue_id": "ven-01",
+      "venue_name": "Apex International Stadium",
+      "city": "Mumbai",
+      "event_date": "2026-12-31",
+      "event_time": "19:30",
+      "status": "FILLING_FAST",
+      "featured": true,
+      "teams_summary": "Mumbai Strikers FC vs Delhi United SC",
+      "description": "The season-deciding championship clash under the floodlights of Apex International Stadium. Experience live pre-match fan zone entertainment, drone light show, and contactless QR stadium entry.",
+      "organizer_id": "usr-org-01",
+      "image_url": "/static/images/sport-football.svg",
+      "registration_open": true,
+      "max_teams": 8,
+      "tiers": [
+        {
+          "tier_id": "VIP",
+          "name": "VIP Skybox Lounge",
+          "price": 185.0,
+          "capacity": 40,
+          "sold": 36,
+          "perks": "Hospitality buffet, pitch-view terrace, private Gate A"
+        },
+        {
+          "tier_id": "CLUB",
+          "name": "Club Lower Bowl",
+          "price": 85.0,
+          "capacity": 120,
+          "sold": 102,
+          "perks": "Midfield sightlines, cushioned seating, express F&B"
+        },
+        {
+          "tier_id": "UPPER",
+          "name": "Upper Deck West",
+          "price": 42.0,
+          "capacity": 180,
+          "sold": 146,
+          "perks": "Panoramic stadium view, jumbotron alignment"
+        },
+        {
+          "tier_id": "GEN",
+          "name": "Fan Zone Standing",
+          "price": 24.0,
+          "capacity": 160,
+          "sold": 134,
+          "perks": "High-energy supporters terrace behind north goal"
+        }
+      ],
+      "created_at": "2026-12-22T09:48:35+00:00",
+      "updated_at": "2026-12-22T09:48:35+00:00",
+      "total_capacity": 500,
+      "total_sold": 418,
+      "available_seats": 82,
+      "occupancy_pct": 83.6,
+      "min_price": 24.0
+    },
+    {
+      "event_id": "evt-cricket-01",
+      "title": "Super T20 Derby: Bengaluru Blazers vs Chennai Kings",
+      "sport": "Cricket",
+      "category": "Premier T20",
+      "venue_id": "ven-02",
+      "venue_name": "Horizon Cricket Oval",
+      "city": "Bengaluru",
+      "event_date": "2027-01-05",
+      "event_time": "19:00",
+      "status": "UPCOMING",
+      "featured": true,
+      "teams_summary": "Bengaluru Blazers vs Chennai Kings",
+      "description": "High-octane 20-over rivalry featuring fireworks, powerplay fan cams, and instant SNS match alerts. Gates open 2 hours prior to the toss.",
+      "organizer_id": "usr-org-01",
+      "image_url": "/static/images/sport-cricket.svg",
+      "registration_open": true,
+      "max_teams": 10,
+      "tiers": [
+        {
+          "tier_id": "PAV",
+          "name": "Corporate Pavilion Box",
+          "price": 150.0,
+          "capacity": 50,
+          "sold": 34,
+          "perks": "AC suite, complimentary dinner, VIP parking pass"
+        },
+        {
+          "tier_id": "EAST",
+          "name": "East Terrace Boundary",
+          "price": 68.0,
+          "capacity": 160,
+          "sold": 108,
+          "perks": "Prime boundary view, shaded canopy seating"
+        },
+        {
+          "tier_id": "GEN",
+          "name": "General Grandstand",
+          "price": 28.0,
+          "capacity": 240,
+          "sold": 136,
+          "perks": "Classic oval seating with clear scoreboard angle"
+        }
+      ],
+      "created_at": "2026-12-22T09:48:35+00:00",
+      "updated_at": "2026-12-22T09:48:35+00:00",
+      "total_capacity": 450,
+      "total_sold": 278,
+      "available_seats": 172,
+      "occupancy_pct": 61.8,
+      "min_price": 28.0
+    },
+    {
+      "event_id": "evt-basketball-01",
+      "title": "Hoops Nations Semi-Final Doubleheader",
+      "sport": "Basketball",
+      "category": "National Playoffs",
+      "venue_id": "ven-03",
+      "venue_name": "Vertex Indoor Arena",
+      "city": "Hyderabad",
+      "event_date": "2026-12-28",
+      "event_time": "18:00",
+      "status": "FILLING_FAST",
+      "featured": true,
+      "teams_summary": "Deccan Dribblers, Pune Panthers & 2 more",
+      "description": "Two back-to-back playoff thrillers on one ticket inside the climate-controlled Vertex Indoor Arena. Expect dunk showcases and half-time DJ sets.",
+      "organizer_id": "usr-org-01",
+      "image_url": "/static/images/sport-basketball.svg",
+      "registration_open": true,
+      "max_teams": 8,
+      "tiers": [
+        {
+          "tier_id": "COURT",
+          "name": "Courtside Baseline",
+          "price": 140.0,
+          "capacity": 30,
+          "sold": 26,
+          "perks": "Front-row hardwood seats, lounge access"
+        },
+        {
+          "tier_id": "LOWER",
+          "name": "Lower Arena Bowl",
+          "price": 55.0,
+          "capacity": 100,
+          "sold": 82,
+          "perks": "Mid-court elevation, clear shot-clock view"
+        },
+        {
+          "tier_id": "UPPER",
+          "name": "Balcony Tier",
+          "price": 22.0,
+          "capacity": 120,
+          "sold": 96,
+          "perks": "Elevated wide-angle game view"
+        }
+      ],
+      "created_at": "2026-12-22T09:48:35+00:00",
+      "updated_at": "2026-12-22T09:48:35+00:00",
+      "total_capacity": 250,
+      "total_sold": 204,
+      "available_seats": 46,
+      "occupancy_pct": 81.6,
+      "min_price": 22.0
+    },
+    {
+      "event_id": "evt-tennis-01",
+      "title": "South Asia Grand Open — Singles Final",
+      "sport": "Tennis",
+      "category": "Masters Series",
+      "venue_id": "ven-03",
+      "venue_name": "Vertex Indoor Arena",
+      "city": "Hyderabad",
+      "event_date": "2027-01-12",
+      "event_time": "16:30",
+      "status": "UPCOMING",
+      "featured": false,
+      "teams_summary": "Top 2 Seeded Singles Finalists",
+      "description": "Witness elite championship tennis on the fast acrylic pro court with Hawk-Eye line calling and acoustic roof ambiance.",
+      "organizer_id": "usr-org-01",
+      "image_url": "/static/images/sport-tennis.svg",
+      "registration_open": true,
+      "max_teams": 16,
+      "tiers": [
+        {
+          "tier_id": "ROYAL",
+          "name": "Royal Box",
+          "price": 125.0,
+          "capacity": 32,
+          "sold": 12,
+          "perks": "Center-court box, player lounge briefing"
+        },
+        {
+          "tier_id": "CLUB",
+          "name": "Club Side Court",
+          "price": 62.0,
+          "capacity": 100,
+          "sold": 45,
+          "perks": "Premium baseline sightline"
+        },
+        {
+          "tier_id": "STD",
+          "name": "Standard Tier",
+          "price": 29.0,
+          "capacity": 140,
+          "sold": 58,
+          "perks": "Great view of both service boxes"
+        }
+      ],
+      "created_at": "2026-12-22T09:48:35+00:00",
+      "updated_at": "2026-12-22T09:48:35+00:00",
+      "total_capacity": 272,
+      "total_sold": 115,
+      "available_seats": 157,
+      "occupancy_pct": 42.3,
+      "min_price": 29.0
+    },
+    {
+      "event_id": "evt-motorsport-01",
+      "title": "Coastal E-Prix Night Race 2027",
+      "sport": "Motorsport",
+      "category": "Electric Grand Prix",
+      "venue_id": "ven-04",
+      "venue_name": "Velocity Street Circuit & Athletic Park",
+      "city": "Chennai",
+      "event_date": "2027-01-19",
+      "event_time": "20:00",
+      "status": "UPCOMING",
+      "featured": false,
+      "teams_summary": "11 Electric Racing Teams • 22 Drivers",
+      "description": "Zero-emission open-wheel night racing along Marina Harbourfront with illuminated apex curbs, pit-lane walk passes, and live telemetry fan boards.",
+      "organizer_id": "usr-org-01",
+      "image_url": "/static/images/sport-motorsport.svg",
+      "registration_open": true,
+      "max_teams": 12,
+      "tiers": [
+        {
+          "tier_id": "PIT",
+          "name": "Paddock Club Suite",
+          "price": 240.0,
+          "capacity": 30,
+          "sold": 14,
+          "perks": "Pit-lane tour, driver meet-and-greet, gourmet dining"
+        },
+        {
+          "tier_id": "MAIN",
+          "name": "Start/Finish Grandstand",
+          "price": 95.0,
+          "capacity": 140,
+          "sold": 64,
+          "perks": "Direct grid view, huge LED timing screen"
+        },
+        {
+          "tier_id": "HAIRPIN",
+          "name": "Marina Hairpin Stand",
+          "price": 45.0,
+          "capacity": 180,
+          "sold": 78,
+          "perks": "High-action overtaking zone"
+        }
+      ],
+      "created_at": "2026-12-22T09:48:35+00:00",
+      "updated_at": "2026-12-22T09:48:35+00:00",
+      "total_capacity": 350,
+      "total_sold": 156,
+      "available_seats": 194,
+      "occupancy_pct": 44.6,
+      "min_price": 45.0
+    },
+    {
+      "event_id": "evt-athletics-01",
+      "title": "National Track & Field Twilight Invitational",
+      "sport": "Athletics",
+      "category": "Championship Meet",
+      "venue_id": "ven-04",
+      "venue_name": "Velocity Street Circuit & Athletic Park",
+      "city": "Chennai",
+      "event_date": "2027-01-09",
+      "event_time": "17:00",
+      "status": "UPCOMING",
+      "featured": false,
+      "teams_summary": "100m, 400m Relay, Javelin & Long Jump Finals",
+      "description": "Top national sprinters, jumpers, and relay squads battle for qualifying marks on the Mondo championship track.",
+      "organizer_id": "usr-org-01",
+      "image_url": "/static/images/sport-athletics.svg",
+      "registration_open": true,
+      "max_teams": 20,
+      "tiers": [
+        {
+          "tier_id": "FINISH",
+          "name": "Finish Line Tribune",
+          "price": 48.0,
+          "capacity": 80,
+          "sold": 22,
+          "perks": "Directly opposite 100m finish tape"
+        },
+        {
+          "tier_id": "GEN",
+          "name": "General Park Pass",
+          "price": 18.0,
+          "capacity": 200,
+          "sold": 65,
+          "perks": "Access to trackside and field-event zones"
+        }
+      ],
+      "created_at": "2026-12-22T09:48:35+00:00",
+      "updated_at": "2026-12-22T09:48:35+00:00",
+      "total_capacity": 280,
+      "total_sold": 87,
+      "available_seats": 193,
+      "occupancy_pct": 31.1,
+      "min_price": 18.0
+    },
+    {
+      "event_id": "evt-badminton-01",
+      "title": "All-India Badminton Masters Open",
+      "sport": "Badminton",
+      "category": "Super 500 Tour",
+      "venue_id": "ven-03",
+      "venue_name": "Vertex Indoor Arena",
+      "city": "Hyderabad",
+      "event_date": "2026-12-26",
+      "event_time": "15:00",
+      "status": "SOLD_OUT",
+      "featured": false,
+      "teams_summary": "Men's, Women's & Mixed Doubles Finals",
+      "description": "Electrifying smash rallies and championship point drama with sold-out capacity across all courtside decks.",
+      "organizer_id": "usr-org-01",
+      "image_url": "/static/images/sport-badminton.svg",
+      "registration_open": false,
+      "max_teams": 16,
+      "tiers": [
+        {
+          "tier_id": "VIP",
+          "name": "Courtside Gold",
+          "price": 75.0,
+          "capacity": 40,
+          "sold": 40,
+          "perks": "Direct court-level view"
+        },
+        {
+          "tier_id": "STD",
+          "name": "Arena Seating",
+          "price": 25.0,
+          "capacity": 120,
+          "sold": 120,
+          "perks": "Unobstructed overhead shuttle visibility"
+        }
+      ],
+      "created_at": "2026-12-22T09:48:35+00:00",
+      "updated_at": "2026-12-22T09:48:35+00:00",
+      "total_capacity": 160,
+      "total_sold": 160,
+      "available_seats": 0,
+      "occupancy_pct": 100.0,
+      "min_price": 25.0
+    }
+  ],
+  "bookings": [
+    {
+      "booking_id": "bk-demo-1001",
+      "user_id": "usr-fan-01",
+      "user_name": "Arjun Deshmukh",
+      "user_email": "fan@sportsphere.cloud",
+      "event_id": "evt-football-01",
+      "event_title": "Champions Cup Final: Mumbai Strikers vs Delhi United",
+      "event_date": "2026-12-31",
+      "event_time": "19:30",
+      "venue_name": "Apex International Stadium",
+      "city": "Mumbai",
+      "tier_id": "CLUB",
+      "tier_name": "Club Lower Bowl",
+      "quantity": 2,
+      "unit_price": 85.0,
+      "subtotal": 170.0,
+      "convenience_fee": 8.5,
+      "total_amount": 178.5,
+      "status": "CONFIRMED",
+      "ticket_code": "SSP-01-A94F2C",
+      "seat_numbers": [
+        "CLUB-E19",
+        "CLUB-E20"
+      ],
+      "refund_amount": 0.0,
+      "refund_pct": 0,
+      "checked_in_at": null,
+      "cancelled_at": null,
+      "created_at": "2026-12-22T09:48:35+00:00"
+    },
+    {
+      "booking_id": "bk-demo-1002",
+      "user_id": "usr-fan-01",
+      "user_name": "Arjun Deshmukh",
+      "user_email": "fan@sportsphere.cloud",
+      "event_id": "evt-cricket-01",
+      "event_title": "Super T20 Derby: Bengaluru Blazers vs Chennai Kings",
+      "event_date": "2027-01-05",
+      "event_time": "19:00",
+      "venue_name": "Horizon Cricket Oval",
+      "city": "Bengaluru",
+      "tier_id": "EAST",
+      "tier_name": "East Terrace Boundary",
+      "quantity": 1,
+      "unit_price": 68.0,
+      "subtotal": 68.0,
+      "convenience_fee": 3.4,
+      "total_amount": 71.4,
+      "status": "CONFIRMED",
+      "ticket_code": "SSP-01-C71B8E",
+      "seat_numbers": [
+        "EAST-F08"
+      ],
+      "refund_amount": 0.0,
+      "refund_pct": 0,
+      "checked_in_at": null,
+      "cancelled_at": null,
+      "created_at": "2026-12-22T09:48:35+00:00"
+    },
+    {
+      "booking_id": "bk-demo-1003",
+      "user_id": "usr-org-01",
+      "user_name": "Meera Nair",
+      "user_email": "organizer@sportsphere.cloud",
+      "event_id": "evt-basketball-01",
+      "event_title": "Hoops Nations Semi-Final Doubleheader",
+      "event_date": "2026-12-28",
+      "event_time": "18:00",
+      "venue_name": "Vertex Indoor Arena",
+      "city": "Hyderabad",
+      "tier_id": "COURT",
+      "tier_name": "Courtside Baseline",
+      "quantity": 2,
+      "unit_price": 140.0,
+      "subtotal": 280.0,
+      "convenience_fee": 14.0,
+      "total_amount": 294.0,
+      "status": "CHECKED_IN",
+      "ticket_code": "SSP-01-B22D91",
+      "seat_numbers": [
+        "COUR-B05",
+        "COUR-B06"
+      ],
+      "refund_amount": 0.0,
+      "refund_pct": 0,
+      "checked_in_at": "2026-12-22T09:48:35+00:00",
+      "cancelled_at": null,
+      "created_at": "2026-12-22T09:48:35+00:00"
+    }
+  ],
+  "teams": [
+    {
+      "team_id": "tm-01",
+      "event_id": "evt-football-01",
+      "event_title": "Champions Cup Final: Mumbai Strikers vs Delhi United",
+      "team_name": "Mumbai Strikers FC",
+      "sport": "Football",
+      "captain_name": "Kabir Verma",
+      "captain_email": "kabir@mumbaistrikers.in",
+      "contact_phone": "+91-9820011223",
+      "roster_size": 22,
+      "division": "Premier Pro",
+      "status": "APPROVED",
+      "registered_by": "usr-org-01",
+      "notes": "Home finalist — confirmed blue kit.",
+      "created_at": "2026-12-22T09:48:35+00:00"
+    },
+    {
+      "team_id": "tm-02",
+      "event_id": "evt-football-01",
+      "event_title": "Champions Cup Final: Mumbai Strikers vs Delhi United",
+      "team_name": "Delhi United SC",
+      "sport": "Football",
+      "captain_name": "Raghav Gill",
+      "captain_email": "raghav@delhiunited.in",
+      "contact_phone": "+91-9811033445",
+      "roster_size": 22,
+      "division": "Premier Pro",
+      "status": "APPROVED",
+      "registered_by": "usr-org-01",
+      "notes": "Away finalist — arriving 48h prior.",
+      "created_at": "2026-12-22T09:48:35+00:00"
+    },
+    {
+      "team_id": "tm-03",
+      "event_id": "evt-cricket-01",
+      "event_title": "Super T20 Derby: Bengaluru Blazers vs Chennai Kings",
+      "team_name": "Western Chargers XI",
+      "sport": "Cricket",
+      "captain_name": "Siddharth Rao",
+      "captain_email": "sid@westernchargers.in",
+      "contact_phone": "+91-9845099881",
+      "roster_size": 16,
+      "division": "Challenger Open",
+      "status": "PENDING",
+      "registered_by": "usr-fan-01",
+      "notes": "Exhibition warm-up squad registration awaiting organizer review.",
+      "created_at": "2026-12-22T09:48:35+00:00"
+    },
+    {
+      "team_id": "tm-04",
+      "event_id": "evt-athletics-01",
+      "event_title": "National Track & Field Twilight Invitational",
+      "team_name": "Coastal Sprinters Club",
+      "sport": "Athletics",
+      "captain_name": "Ananya Iyer",
+      "captain_email": "ananya@coastalsprinters.in",
+      "contact_phone": "+91-9444012345",
+      "roster_size": 8,
+      "division": "4x400m Relay",
+      "status": "APPROVED",
+      "registered_by": "usr-org-01",
+      "notes": "Verified qualifying times submitted.",
+      "created_at": "2026-12-22T09:48:35+00:00"
+    }
+  ],
+  "notifications": [
+    {
+      "notification_id": "ntf-seed-01",
+      "timestamp": "2026-12-22T09:48:35+00:00",
+      "event_type": "BOOKING_CONFIRMED",
+      "subject": "SportSphere Ticket Confirmed: Champions Cup Final",
+      "message": "Your 2 ticket(s) for Champions Cup Final: Mumbai Strikers vs Delhi United are confirmed. Code: SSP-01-A94F2C. Seats: CLUB-E19, CLUB-E20.",
+      "recipient": "fan@sportsphere.cloud",
+      "event_id": "evt-football-01",
+      "channel": "SNS",
+      "mode": "LOCAL_SIMULATED",
+      "status": "DELIVERED",
+      "message_id": "sim-msg-0001"
+    },
+    {
+      "notification_id": "ntf-seed-02",
+      "timestamp": "2026-12-22T09:48:35+00:00",
+      "event_type": "LOW_INVENTORY_ALERT",
+      "subject": "Low Inventory Alert: VIP Skybox Lounge",
+      "message": "Champions Cup Final VIP Skybox Lounge has only 4 seats remaining (83.6% overall event occupancy).",
+      "recipient": "organizers-topic",
+      "event_id": "evt-football-01",
+      "channel": "SNS",
+      "mode": "LOCAL_SIMULATED",
+      "status": "DELIVERED",
+      "message_id": "sim-msg-0002"
+    },
+    {
+      "notification_id": "ntf-seed-03",
+      "timestamp": "2026-12-22T09:48:35+00:00",
+      "event_type": "EVENT_BROADCAST",
+      "subject": "Gates Opening Early for Hoops Nations Playoffs",
+      "message": "Vertex Indoor Arena doors open at 16:30 for pre-game dunk contest and QR express check-in.",
+      "recipient": "all-event-subscribers",
+      "event_id": "evt-basketball-01",
+      "channel": "SNS",
+      "mode": "LOCAL_SIMULATED",
+      "status": "DELIVERED",
+      "message_id": "sim-msg-0003"
+    },
+    {
+      "notification_id": "ntf-651cc86b64",
+      "timestamp": "2026-12-23T04:37:00+00:00",
+      "event_type": "USER_REGISTERED",
+      "subject": "Welcome to SportSphere, priya!",
+      "message": "Your Fan account (jaswanthkapli4@gmail.com) is ready. Explore live matches, book e-tickets, and receive real-time alerts.",
+      "recipient": "jaswanthkapli4@gmail.com",
+      "event_id": "GLOBAL",
+      "channel": "SNS",
+      "mode": "LOCAL_SIMULATED",
+      "status": "DELIVERED",
+      "message_id": "sim-2f98288f"
+    }
+  ]
+}

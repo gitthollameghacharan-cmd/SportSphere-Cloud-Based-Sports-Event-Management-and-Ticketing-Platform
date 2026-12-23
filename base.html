@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SportSphere — Cloud Sports Event Management &amp; Ticketing{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/logo.svg" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <img src="/static/images/logo.svg" alt="SportSphere Logo" />
+        <span>Sport<span class="highlight">Sphere</span></span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle menu">☰</button>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="/">Home</a>
+        <a class="nav-link {% if request.path.startswith('/events') %}active{% endif %}" href="/events">Events</a>
+        <a class="nav-link {% if request.path == '/venues' %}active{% endif %}" href="/venues">Venues</a>
+        <a class="nav-link {% if request.path == '/teams' %}active{% endif %}" href="/teams">Teams</a>
+        {% if current_user %}
+          <a class="nav-link {% if request.path == '/my-tickets' %}active{% endif %}" href="/my-tickets">
+            My Tickets
+            {% if ticket_count > 0 %}<span class="nav-badge">{{ ticket_count }}</span>{% endif %}
+          </a>
+        {% endif %}
+        {% if current_user and current_user.role in ['organizer', 'admin'] %}
+          <a class="nav-link {% if request.path == '/organizer' %}active{% endif %}" href="/organizer">Command Center</a>
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions">
+        <span class="mode-pill {% if app_mode == 'AWS' %}aws{% endif %}" title="Active backend storage mode">
+          <span class="mode-dot"></span>
+          {% if app_mode == 'AWS' %}AWS CLOUD{% else %}LOCAL DEMO{% endif %}
+        </span>
+
+        {% if current_user %}
+          <span class="user-chip">
+            <span>{{ current_user.full_name.split(' ')[0] }}</span>
+            <span class="role-tag {{ current_user.role }}">{{ current_user.role }}</span>
+          </span>
+          <button class="btn btn-outline btn-sm" id="logout-btn" type="button">Sign Out</button>
+        {% else %}
+          <a class="btn btn-outline btn-sm" href="/login">Sign In</a>
+          <a class="btn btn-primary btn-sm" href="/register">Join Now</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    {% if error_banner %}
+      <div class="container mt-2">
+        <div class="alert alert-error">{{ error_banner }}</div>
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>SportSphere</strong> — Cloud-Based Sports Event Management &amp; Ticketing Platform
+        <div class="small muted mt-1">
+          Powered by Flask • Boto3 • Amazon DynamoDB • Amazon SNS • Amazon EC2 • AWS IAM Roles
+        </div>
+      </div>
+      <div class="flex-gap small">
+        <span>Region: <strong class="mono">{{ aws_region }}</strong></span>
+        <span>Mode: <strong>{{ app_mode }}</strong></span>
+        <a href="/events" class="muted">Explore Matches</a>
+        <a href="/teams" class="muted">Register Team</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+  <script src="/static/js/script.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

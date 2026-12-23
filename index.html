@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}SportSphere — Book Live Sports Events &amp; Manage Tournaments{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow">⚡ Cloud-Native Sports Ticketing Platform</div>
+      <h1>
+        Every Match.<br />
+        Every Stadium.<br />
+        <span class="gradient-text">Built for Peak Crowd Scale.</span>
+      </h1>
+      <p class="lead">
+        Discover championship fixtures, lock in live stadium seats with instant QR e-tickets,
+        register tournament squads, and receive real-time Amazon SNS alerts — engineered on
+        Flask, DynamoDB, EC2, and least-privilege IAM roles.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary btn-lg" href="/events">Explore Live Events →</a>
+        <a class="btn btn-secondary btn-lg" href="/teams">Register a Team</a>
+        {% if not current_user %}
+          <a class="btn btn-outline btn-lg" href="/login">Demo Sign In</a>
+        {% endif %}
+      </div>
+      <div class="flex-gap small muted">
+        <span>✓ Instant Seat Allocation</span>
+        <span>✓ Contactless QR Passes</span>
+        <span>✓ Real-Time SNS Alerts</span>
+        <span>✓ Zero Hardcoded Keys</span>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <img src="/static/images/hero-arena.svg" alt="SportSphere cloud stadium dashboard graphic" />
+    </div>
+  </div>
+</section>
+
+<section class="container">
+  <div class="stats-strip">
+    <div class="stat-card">
+      <div class="stat-label">Active Events</div>
+      <div class="stat-value lime">{{ stats.total_events if stats else 0 }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Seats Available</div>
+      <div class="stat-value cyan">{{ "{:,}".format(stats.available_seats if stats else 0) }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Confirmed Bookings</div>
+      <div class="stat-value amber">{{ stats.active_bookings if stats else 0 }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Registered Teams</div>
+      <div class="stat-value purple">{{ stats.registered_teams if stats else 0 }}</div>
+    </div>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-header">
+    <div>
+      <h2>Marquee Fixtures</h2>
+      <p>High-demand matches filling fast across our partner arenas.</p>
+    </div>
+    <a class="btn btn-outline btn-sm" href="/events">View All Events →</a>
+  </div>
+
+  <div class="chip-row" id="home-sport-chips">
+    <button class="chip active" data-sport="All" type="button">All Sports</button>
+    {% for sp in valid_sports %}
+      <button class="chip" data-sport="{{ sp }}" type="button">{{ sp }}</button>
+    {% endfor %}
+  </div>
+
+  <div class="cards-grid" id="home-events-grid">
+    <div class="empty-state"><h3>Loading live sports events…</h3></div>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-header">
+    <div>
+      <h2>Cloud-Native AWS Architecture</h2>
+      <p>Designed for match-day traffic spikes, instant fan alerts, and zero-trust IAM security.</p>
+    </div>
+  </div>
+  <div class="arch-grid">
+    <div class="arch-card">
+      <div class="arch-icon">DB</div>
+      <h3>Amazon DynamoDB</h3>
+      <p>Single-digit ms read/write persistence for users, stadiums, events, seat tiers, bookings, and team rosters.</p>
+    </div>
+    <div class="arch-card">
+      <div class="arch-icon">⚡</div>
+      <h3>Amazon SNS</h3>
+      <p>Automated fan-out alerts for ticket confirmations, low-inventory warnings, cancellations, and match updates.</p>
+    </div>
+    <div class="arch-card">
+      <div class="arch-icon">🛡</div>
+      <h3>AWS IAM Roles</h3>
+      <p>Boto3 default credential chain with EC2 instance profiles — least-privilege access, zero embedded keys.</p>
+    </div>
+    <div class="arch-card">
+      <div class="arch-icon">☁</div>
+      <h3>Amazon EC2</h3>
+      <p>Production Gunicorn + Flask deployment blueprint ready for horizontal scaling behind load balancers.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const grid = document.getElementById("home-events-grid");
+    const chips = document.querySelectorAll("#home-sport-chips .chip");
+
+    async function loadEvents(sport = "All") {
+      try {
+        const url = sport === "All" ? "/api/events?sort=popular" : `/api/events?sport=${encodeURIComponent(sport)}`;
+        const data = await SportSphere.api(url);
+        const list = (data.events || []).slice(0, 6);
+        if (!list.length) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>No events found for ${SportSphere.esc(sport)}</h3><p>Try selecting another sport category.</p></div>`;
+          return;
+        }
+        grid.innerHTML = list.map((ev) => SportSphere.renderEventCard(ev)).join("");
+      } catch (err) {
+        grid.innerHTML = `<div class="alert alert-error" style="grid-column:1/-1;">${SportSphere.esc(err.message)}</div>`;
+      }
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        loadEvents(chip.dataset.sport);
+      });
+    });
+
+    loadEvents("All");
+  });
+</script>
+{% endblock %}

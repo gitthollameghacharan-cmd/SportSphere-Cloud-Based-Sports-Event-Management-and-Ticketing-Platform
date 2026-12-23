@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Sign In — SportSphere{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="auth-wrap">
+    <div class="auth-side">
+      <div>
+        <div class="eyebrow">⚡ Instant Access</div>
+        <h1 style="font-family:var(--font-display); font-size:2rem; margin:0 0 12px;">Welcome Back to SportSphere</h1>
+        <p class="muted">
+          Book live stadium tickets, manage your tournament squads, or run match-day gate operations from one cloud platform.
+        </p>
+      </div>
+      <div class="small muted">
+        Secured with Werkzeug salted password hashes &amp; AWS IAM Roles on EC2.
+      </div>
+    </div>
+
+    <div class="auth-form">
+      <h2 style="margin:0 0 6px; font-family:var(--font-display);">Sign In</h2>
+      <p class="small muted" style="margin:0 0 20px;">Use your account or click a demo role below to explore instantly.</p>
+
+      <div id="login-error"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input id="login-email" class="form-control" type="email" required placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input id="login-password" class="form-control" type="password" required placeholder="Enter password" />
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">Sign In →</button>
+      </form>
+
+      <p class="small muted mt-2" style="text-align:center;">
+        New to SportSphere? <a href="/register" style="color:var(--accent-lime); font-weight:700;">Create an account</a>
+      </p>
+
+      <div class="demo-accounts">
+        <span class="small muted"><strong>Quick-Fill Demo Accounts:</strong></span>
+        <div class="demo-btn-row">
+          <button class="btn btn-outline btn-sm demo-fill" data-email="fan@sportsphere.cloud" data-pass="Fan@2026" type="button">Fan</button>
+          <button class="btn btn-outline btn-sm demo-fill" data-email="organizer@sportsphere.cloud" data-pass="Organizer@2026" type="button">Organizer</button>
+          <button class="btn btn-outline btn-sm demo-fill" data-email="admin@sportsphere.cloud" data-pass="Admin@2026" type="button">Admin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const nextUrl = {{ next_url | tojson }};
+    document.querySelectorAll(".demo-fill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("login-email").value = btn.dataset.email;
+        document.getElementById("login-password").value = btn.dataset.pass;
+      });
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("login-error");
+      errEl.innerHTML = "";
+      try {
+        const res = await SportSphere.api("/api/auth/login", {
+          method: "POST",
+          body: {
+            email: document.getElementById("login-email").value.trim(),
+            password: document.getElementById("login-password").value,
+          },
+        });
+        SportSphere.toast(`Welcome, ${res.user.full_name}!`, "success");
+        const dest = nextUrl && nextUrl.startsWith("/") ? nextUrl : (res.user.role === "fan" ? "/events" : "/organizer");
+        setTimeout(() => (window.location.href = dest), 300);
+      } catch (err) {
+        errEl.innerHTML = `<div class="alert alert-error">${SportSphere.esc(err.message)}</div>`;
+      }
+    });
+  });
+</script>
+{% endblock %}

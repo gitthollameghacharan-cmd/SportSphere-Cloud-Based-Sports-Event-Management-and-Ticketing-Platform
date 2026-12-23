@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Events Explorer — SportSphere{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header flex-between">
+    <div>
+      <h1>Live Sports Events</h1>
+      <p>Search championships, filter by city or availability, and secure your stadium seats instantly.</p>
+    </div>
+    {% if current_user and current_user.role in ['organizer', 'admin'] %}
+      <a class="btn btn-primary" href="/organizer">+ Create New Event</a>
+    {% endif %}
+  </div>
+
+  <form class="filter-bar" id="events-filter-form">
+    <input type="text" id="filter-q" placeholder="Search teams, stadiums, sports, or city…" />
+    <select id="filter-sport">
+      <option value="all">All Sports</option>
+      {% for sp in valid_sports %}
+        <option value="{{ sp }}">{{ sp }}</option>
+      {% endfor %}
+    </select>
+    <select id="filter-city">
+      <option value="all">All Cities</option>
+      {% set seen_cities = [] %}
+      {% for v in venues %}
+        {% if v.city not in seen_cities %}
+          <option value="{{ v.city }}">{{ v.city }}</option>
+          {% set _ = seen_cities.append(v.city) %}
+        {% endif %}
+      {% endfor %}
+    </select>
+    <select id="filter-status">
+      <option value="ALL">Any Status</option>
+      <option value="UPCOMING">Upcoming</option>
+      <option value="FILLING_FAST">Filling Fast</option>
+      <option value="SOLD_OUT">Sold Out</option>
+      <option value="CANCELLED">Cancelled</option>
+    </select>
+    <select id="filter-sort">
+      <option value="date">Soonest First</option>
+      <option value="popular">Most Popular</option>
+      <option value="price_asc">Lowest Price</option>
+      <option value="price_desc">Highest Price</option>
+    </select>
+    <button class="btn btn-secondary btn-sm" type="button" id="filter-reset">Reset</button>
+  </form>
+
+  <div class="flex-between mb-2">
+    <span class="muted small" id="events-count">Loading events…</span>
+  </div>
+
+  <div class="cards-grid" id="events-grid"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const q = document.getElementById("filter-q");
+    const sport = document.getElementById("filter-sport");
+    const city = document.getElementById("filter-city");
+    const status = document.getElementById("filter-status");
+    const sort = document.getElementById("filter-sort");
+    const grid = document.getElementById("events-grid");
+    const countEl = document.getElementById("events-count");
+    let timer = null;
+
+    async function fetchEvents() {
+      const params = new URLSearchParams({
+        q: q.value.trim(),
+        sport: sport.value,
+        city: city.value,
+        status: status.value,
+        sort: sort.value,
+      });
+      try {
+        const data = await SportSphere.api(`/api/events?${params.toString()}`);
+        const events = data.events || [];
+        countEl.textContent = `Showing ${events.length} event${events.length === 1 ? "" : "s"}`;
+        if (!events.length) {
+          grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>No matching events</h3><p>Try adjusting your search filters to explore more matches.</p></div>`;
+          return;
+        }
+        grid.innerHTML = events.map((ev) => SportSphere.renderEventCard(ev)).join("");
+      } catch (err) {
+        grid.innerHTML = `<div class="alert alert-error" style="grid-column:1/-1;">${SportSphere.esc(err.message)}</div>`;
+      }
+    }
+
+    q.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(fetchEvents, 200);
+    });
+    [sport, city, status, sort].forEach((el) => el.addEventListener("change", fetchEvents));
+    document.getElementById("filter-reset").addEventListener("click", () => {
+      q.value = "";
+      sport.value = "all";
+      city.value = "all";
+      status.value = "ALL";
+      sort.value = "date";
+      fetchEvents();
+    });
+
+    fetchEvents();
+  });
+</script>
+{% endblock %}
